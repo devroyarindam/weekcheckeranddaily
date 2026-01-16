@@ -1,0 +1,2 @@
+# weekcheckeranddaily
+its week checker
