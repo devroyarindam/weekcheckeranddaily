@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Dashboard - Daily & Weekly Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4b6cb7;
+            --secondary: #182848;
+            --accent: #ffcc00;
+            --success: #28a745;
+            --warning: #ffc107;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            font-size: 2.8rem;
+            color: var(--accent);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-header {
+            background: linear-gradient(to right, #5a7bc9, #2a3c6e);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-header h2 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-icon {
+            font-size: 1.8rem;
+        }
+        
+        .progress-indicator {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .card-body {
+            padding: 25px;
+        }
+        
+        .task-list {
+            list-style: none;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            margin-right: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .task-checkbox.checked {
+            background-color: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+        
+        .task-checkbox.checked::after {
+            content: "✓";
+            font-weight: bold;
+        }
+        
+        .task-info {
+            flex-grow: 1;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .task-details {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .task-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .tag-daily {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .tag-weekly {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        .motivation {
+            font-style: italic;
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            font-size: 1.1rem;
+            color: var(--secondary);
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-tachometer-alt logo"></i> Progress Dashboard</h1>
+            <p class="subtitle">Track your daily & weekly goals in one place</p>
+        </header>
+        
+        <div class="dashboard-grid">
+            <!-- Daily Tasks Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-calendar-day card-icon"></i> Daily Checklist</h2>
+                    <div class="progress-indicator">Completed: <span id="daily-completed">5</span>/5</div>
+                </div>
+                <div class="card-body">
+                    <ul class="task-list" id="daily-tasks">
+                        <!-- Daily tasks will be populated here -->
+                    </ul>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="daily-progress" style="width: 100%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Weekly Tasks Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-calendar-week card-icon"></i> Weekly Checklist</h2>
+                    <div class="progress-indicator">Completed: <span id="weekly-completed">0</span>/5</div>
+                </div>
+                <div class="card-body">
+                    <ul class="task-list" id="weekly-tasks">
+                        <!-- Weekly tasks will be populated here -->
+                    </ul>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="weekly-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats Section -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-value" id="total-tasks">10</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="completed-tasks">5</div>
+                <div class="stat-label">Completed</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="completion-rate">50%</div>
+                <div class="stat-label">Overall Progress</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-value" id="streak-count">1</div>
+                <div class="stat-label">Current Streak</div>
+            </div>
+        </div>
+        
+        <div class="motivation" id="motivation-text">
+            "Success is the sum of small efforts, repeated day in and day out." – Robert Collier
+        </div>
+        
+        <footer>
+            <p>Progress Dashboard • Last updated: <span id="current-date"></span></p>
+            <p>Click on any task to mark it as complete/incomplete</p>
+        </footer>
+    </div>
+
+    <script>
+        // Task data
+        const dailyTasks = [
+            { id: 1, title: "Solve 5 Competitive Programming problems", details: "", completed: true },
+            { id: 2, title: "Practice Chess – 20 minutes", details: "", completed: true },
+            { id: 3, title: "Practice Guitar", details: "", completed: true },
+            { id: 4, title: "At least 1 GitHub commit", details: "", completed: true },
+            { id: 5, title: "Study CA Inter / Compiler Design", details: "", completed: true }
+        ];
+        
+        const weeklyTasks = [
+            { id: 6, title: "Solve 35 CP problems", details: "Competitive Programming", completed: false },
+            { id: 7, title: "Go to Gym – 4 days", details: "", completed: false },
+            { id: 8, title: "Practice Guitar – 3–5 days", details: "", completed: false },
+            { id: 9, title: "Review Chess games & mistakes", details: "", completed: false },
+            { id: 10, title: "Weekly progress review", details: "", completed: false }
+        ];
+        
+        // DOM elements
+        const dailyTasksList = document.getElementById('daily-tasks');
+        const weeklyTasksList = document.getElementById('weekly-tasks');
+        const dailyCompletedEl = document.getElementById('daily-completed');
+        const weeklyCompletedEl = document.getElementById('weekly-completed');
+        const dailyProgressEl = document.getElementById('daily-progress');
+        const weeklyProgressEl = document.getElementById('weekly-progress');
+        const totalTasksEl = document.getElementById('total-tasks');
+        const completedTasksEl = document.getElementById('completed-tasks');
+        const completionRateEl = document.getElementById('completion-rate');
+        const streakCountEl = document.getElementById('streak-count');
+        const motivationText = document.getElementById('motivation-text');
+        const currentDateEl = document.getElementById('current-date');
+        
+        // Motivation quotes
+        const motivationQuotes = [
+            "Success is the sum of small efforts, repeated day in and day out. – Robert Collier",
+            "The secret of getting ahead is getting started. – Mark Twain",
+            "It does not matter how slowly you go as long as you do not stop. – Confucius",
+            "The future depends on what you do today. – Mahatma Gandhi",
+            "Don't watch the clock; do what it does. Keep going. – Sam Levenson",
+            "Small daily improvements are the key to staggering long-term results. – Unknown",
+            "Your life does not get better by chance, it gets better by change. – Jim Rohn",
+            "The only way to do great work is to love what you do. – Steve Jobs"
+        ];
+        
+        // Initialize the dashboard
+        function initDashboard() {
+            // Set current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDateEl.textContent = now.toLocaleDateString('en-US', options);
+            
+            // Render tasks
+            renderTasks();
+            
+            // Update stats
+            updateStats();
+            
+            // Set random motivation quote
+            setRandomMotivation();
+        }
+        
+        // Render tasks to the DOM
+        function renderTasks() {
+            // Clear existing tasks
+            dailyTasksList.innerHTML = '';
+            weeklyTasksList.innerHTML = '';
+            
+            // Render daily tasks
+            dailyTasks.forEach(task => {
+                const taskElement = createTaskElement(task, 'daily');
+                dailyTasksList.appendChild(taskElement);
+            });
+            
+            // Render weekly tasks
+            weeklyTasks.forEach(task => {
+                const taskElement = createTaskElement(task, 'weekly');
+                weeklyTasksList.appendChild(taskElement);
+            });
+        }
+        
+        // Create a task element
+        function createTaskElement(task, type) {
+            const li = document.createElement('li');
+            li.className = 'task-item';
+            
+            const checkbox = document.createElement('div');
+            checkbox.className = `task-checkbox ${task.completed ? 'checked' : ''}`;
+            checkbox.dataset.taskId = task.id;
+            
+            const taskInfo = document.createElement('div');
+            taskInfo.className = 'task-info';
+            
+            const taskTitle = document.createElement('div');
+            taskTitle.className = 'task-title';
+            taskTitle.textContent = task.title;
+            
+            const taskDetails = document.createElement('div');
+            taskDetails.className = 'task-details';
+            
+            if (task.details) {
+                taskDetails.textContent = task.details;
+            }
+            
+            const taskTag = document.createElement('span');
+            taskTag.className = `task-tag tag-${type}`;
+            taskTag.textContent = type === 'daily' ? 'DAILY' : 'WEEKLY';
+            
+            taskTitle.appendChild(taskTag);
+            
+            taskInfo.appendChild(taskTitle);
+            if (task.details) {
+                taskInfo.appendChild(taskDetails);
+            }
+            
+            li.appendChild(checkbox);
+            li.appendChild(taskInfo);
+            
+            // Add click event to toggle task completion
+            checkbox.addEventListener('click', () => toggleTaskCompletion(task.id));
+            
+            return li;
+        }
+        
+        // Toggle task completion
+        function toggleTaskCompletion(taskId) {
+            // Find the task in daily or weekly tasks
+            let task = dailyTasks.find(t => t.id === taskId);
+            let taskType = 'daily';
+            
+            if (!task) {
+                task = weeklyTasks.find(t => t.id === taskId);
+                taskType = 'weekly';
+            }
+            
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+                updateStats();
+                
+                // Update motivation based on progress
+                updateMotivation();
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            // Calculate completed tasks
+            const dailyCompleted = dailyTasks.filter(task => task.completed).length;
+            const weeklyCompleted = weeklyTasks.filter(task => task.completed).length;
+            const totalCompleted = dailyCompleted + weeklyCompleted;
+            const totalTasks = dailyTasks.length + weeklyTasks.length;
+            
+            // Update UI elements
+            dailyCompletedEl.textContent = dailyCompleted;
+            weeklyCompletedEl.textContent = weeklyCompleted;
+            totalTasksEl.textContent = totalTasks;
+            completedTasksEl.textContent = totalCompleted;
+            
+            // Update progress bars
+            const dailyProgress = (dailyCompleted / dailyTasks.length) * 100;
+            const weeklyProgress = (weeklyCompleted / weeklyTasks.length) * 100;
+            const overallProgress = (totalCompleted / totalTasks) * 100;
+            
+            dailyProgressEl.style.width = `${dailyProgress}%`;
+            weeklyProgressEl.style.width = `${weeklyProgress}%`;
+            completionRateEl.textContent = `${Math.round(overallProgress)}%`;
+            
+            // Calculate streak (simplified - just for demo)
+            const streak = dailyCompleted === dailyTasks.length ? 1 : 0;
+            streakCountEl.textContent = streak;
+        }
+        
+        // Update motivation text
+        function updateMotivation() {
+            const dailyCompleted = dailyTasks.filter(task => task.completed).length;
+            const weeklyCompleted = weeklyTasks.filter(task => task.completed).length;
+            const totalCompleted = dailyCompleted + weeklyCompleted;
+            
+            if (totalCompleted === 0) {
+                motivationText.textContent = "Every journey begins with a single step. Start checking off tasks!";
+            } else if (totalCompleted === dailyTasks.length + weeklyTasks.length) {
+                motivationText.textContent = "Amazing! You've completed all your tasks. Keep up the fantastic work!";
+            } else if (dailyCompleted === dailyTasks.length) {
+                motivationText.textContent = "Great job completing all daily tasks! Now tackle those weekly goals.";
+            } else if (totalCompleted > (dailyTasks.length + weeklyTasks.length) / 2) {
+                motivationText.textContent = "You're more than halfway there! Keep pushing forward.";
+            } else {
+                setRandomMotivation();
+            }
+        }
+        
+        // Set a random motivation quote
+        function setRandomMotivation() {
+            const randomIndex = Math.floor(Math.random() * motivationQuotes.length);
+            motivationText.textContent = motivationQuotes[randomIndex];
+        }
+        
+        // Initialize the dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>
